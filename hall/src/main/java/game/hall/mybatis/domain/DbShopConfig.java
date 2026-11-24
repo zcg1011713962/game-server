@@ -1,36 +1,50 @@
 package game.hall.mybatis.domain;
 
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableField;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
 /**
  * @TableName db_shop_config
  */
+@TableName("db_asset_config")
 public class DbShopConfig {
     private Long id;
 
+    @TableField("asset_code")
     private String productCode;
 
+    @TableField("asset_name")
     private String productName;
 
+    @TableField("asset_type")
     private Integer productType;
 
+    @TableField("sale_amount")
     private Integer itemCount;
 
     private BigDecimal price;
 
+    @TableField("gift_amount")
     private Integer giftCount;
 
+    @TableField("sort_no")
     private Integer sortNum;
 
     private String icon;
 
+    @TableField("hot")
     private Integer isHot;
 
+    @TableField("enabled")
     private Integer isEnable;
 
+    @TableField("created_at")
     private Date createTime;
 
+    @TableField("updated_at")
     private Date updateTime;
 
     public Long getId() {

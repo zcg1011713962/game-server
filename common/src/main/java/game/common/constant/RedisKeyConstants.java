@@ -50,7 +50,6 @@ public class RedisKeyConstants {
     public static final String TOKEN = "token:%s";
 
 
-    public static final String PAIJIU_ROOM_ID_INCR = "paijiu:room:id:incr";
 
     public static final String GAME_SETTLE_RECORD_QUEUE = "game:settle:record:queue";
 

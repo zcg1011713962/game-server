@@ -84,7 +84,11 @@ public class HallGameConfigServiceImpl implements HallGameConfigService {
         vo.setGameCode(gameInfo.getGameCode());
         vo.setGameName(gameInfo.getGameName());
         vo.setGameType(gameInfo.getGameType());
-        vo.setTitle(entry.getTitle());
+        String title = entry.getTitle();
+        if (title == null || title.trim().isEmpty()) {
+            title = gameInfo.getGameName();
+        }
+        vo.setTitle(title);
         vo.setSubtitle(entry.getSubtitle());
         vo.setTag(entry.getTag());
         vo.setCoverAsset(entry.getCoverAsset());

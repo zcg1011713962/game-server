@@ -1,23 +1,32 @@
 package game.hall.mybatis.domain;
 
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableField;
+
 import java.util.Date;
 
 /**
  * @TableName db_user_bag
  */
+@TableName("db_user_asset")
 public class DbUserBag {
     private Long id;
 
     private Long userId;
 
+    @TableField("asset_code")
     private String propCode;
 
+    @TableField("amount")
     private Long propCount;
 
+    @TableField("expire_at")
     private Date expireTime;
 
+    @TableField("created_at")
     private Date createTime;
 
+    @TableField("updated_at")
     private Date updateTime;
 
     public Long getId() {

@@ -1,27 +1,38 @@
 package game.hall.mybatis.domain;
 
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableField;
+
 import java.util.Date;
 
 /**
  * @TableName db_prop_config
  */
+@TableName("db_asset_config")
 public class DbPropConfig {
     private Long id;
 
+    @TableField("asset_code")
     private String propCode;
 
+    @TableField("asset_name")
     private String propName;
 
+    @TableField("asset_type")
     private Integer propType;
 
     private String icon;
 
+    @TableField("max_stack")
     private Integer maxStack;
 
+    @TableField("enabled")
     private Integer isEnable;
 
+    @TableField("created_at")
     private Date createTime;
 
+    @TableField("updated_at")
     private Date updateTime;
 
     public Long getId() {

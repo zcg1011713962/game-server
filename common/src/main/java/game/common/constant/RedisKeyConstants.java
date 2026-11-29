@@ -49,10 +49,6 @@ public class RedisKeyConstants {
     /** token -> userId */
     public static final String TOKEN = "token:%s";
 
-
-
-    public static final String GAME_SETTLE_RECORD_QUEUE = "game:settle:record:queue";
-
     // ================= 工具方法 =================
 
     public static String player(Long userId) {

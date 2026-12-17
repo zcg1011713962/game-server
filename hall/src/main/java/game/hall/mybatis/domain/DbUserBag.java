@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import java.util.Date;
 
 /**
- * @TableName db_user_bag
+ * @TableName db_user_asset
  */
 @TableName("db_user_asset")
 public class DbUserBag {

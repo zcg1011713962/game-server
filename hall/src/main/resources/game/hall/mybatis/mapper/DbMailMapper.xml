@@ -1,24 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="game.hall.mybatis.mapper.DbMailMapper">
-
-    <resultMap id="BaseResultMap" type="game.hall.mybatis.domain.DbMail">
-            <id property="id" column="id" />
-            <result property="mailType" column="mail_type" />
-            <result property="title" column="title" />
-            <result property="content" column="content" />
-            <result property="sender" column="sender" />
-            <result property="startTime" column="start_time" />
-            <result property="expireTime" column="expire_time" />
-            <result property="status" column="status" />
-            <result property="createTime" column="create_time" />
-            <result property="updateTime" column="update_time" />
-    </resultMap>
-
-    <sql id="Base_Column_List">
-        id,mail_type,title,content,sender,start_time,
-        expire_time,status,create_time,update_time
+    <select id="lockUser" resultType="long">
+        SELECT id FROM db_user WHERE id = #{userId} FOR UPDATE
+    </select>
+    <sql id="visibleFrom">
+        FROM db_mail m
+        LEFT JOIN db_mail_user_state s ON s.mail_id = m.id AND s.user_id = #{userId}
+        WHERE m.status = 1
+          AND m.publish_at &lt;= #{now}
+          AND (m.expire_at IS NULL OR m.expire_at &gt; #{now})
+          AND ((m.scope_type = 1 AND m.target_user_id = #{userId}) OR m.scope_type = 2)
+          AND s.deleted_at IS NULL
     </sql>
+
+    <select id="pageVisible" resultType="game.hall.mybatis.domain.DbMail">
+        SELECT m.id, m.biz_key AS bizKey, m.category, m.scope_type AS scopeType,
+               m.target_user_id AS targetUserId, m.content_json AS contentJson,
+               m.reward_coins AS rewardCoins, m.status, m.publish_at AS publishAt,
+               m.expire_at AS expireAt, m.created_at AS createdAt, m.updated_at AS updatedAt
+        <include refid="visibleFrom"/>
+        AND m.category = #{category}
+        ORDER BY m.publish_at DESC, m.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countVisible" resultType="long">
+        SELECT COUNT(1) <include refid="visibleFrom"/>
+        <if test="category != null">AND m.category = #{category}</if>
+    </select>
+
+    <select id="countUnread" resultType="long">
+        SELECT COUNT(1) <include refid="visibleFrom"/> AND s.read_at IS NULL
+    </select>
+
+    <select id="countUnclaimed" resultType="long">
+        SELECT COUNT(1) <include refid="visibleFrom"/>
+        AND m.reward_coins &gt; 0 AND s.claimed_at IS NULL
+    </select>
+
+    <select id="listClaimable" resultType="game.hall.mybatis.domain.DbMail">
+        SELECT m.id, m.biz_key AS bizKey, m.category, m.scope_type AS scopeType,
+               m.target_user_id AS targetUserId, m.content_json AS contentJson,
+               m.reward_coins AS rewardCoins, m.status, m.publish_at AS publishAt,
+               m.expire_at AS expireAt, m.created_at AS createdAt, m.updated_at AS updatedAt
+        <include refid="visibleFrom"/>
+        AND m.category = 1 AND m.reward_coins &gt; 0 AND s.claimed_at IS NULL
+        ORDER BY m.id
+    </select>
+
+    <select id="listDeletable" resultType="game.hall.mybatis.domain.DbMail">
+        SELECT m.id, m.biz_key AS bizKey, m.category, m.scope_type AS scopeType,
+               m.target_user_id AS targetUserId, m.content_json AS contentJson,
+               m.reward_coins AS rewardCoins, m.status, m.publish_at AS publishAt,
+               m.expire_at AS expireAt, m.created_at AS createdAt, m.updated_at AS updatedAt
+        <include refid="visibleFrom"/>
+        AND m.category = #{category}
+        AND (m.reward_coins = 0 OR s.claimed_at IS NOT NULL)
+        <if test="readOnly">AND s.read_at IS NOT NULL</if>
+        ORDER BY m.id
+    </select>
 </mapper>

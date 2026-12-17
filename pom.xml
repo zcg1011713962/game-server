@@ -17,6 +17,8 @@
         <module>common</module>
         <module>gateway</module>
         <module>hall</module>
+        <module>royal-slots</module>
+        <module>asset-service</module>
     </modules>
 
     <!-- 统一版本 -->

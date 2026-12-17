@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 /**
 * @author zcg10
-* @description 针对表【db_user_bag】的数据库操作Service实现
+* @description 针对表【db_user_asset】的数据库操作Service实现
 * @createDate 2026-06-05 18:20:09
 */
 @Service

@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 /**
 * @author zcg10
-* @description 针对表【db_user_bag】的数据库操作Mapper
+* @description 针对表【db_user_asset】的数据库操作Mapper
 * @createDate 2026-06-05 18:20:09
 * @Entity game.hall.mybatis.domain.DbUserBag
 */

@@ -1,38 +1,20 @@
+asset:
+  service:
+    url: http://127.0.0.1:18066
+    key: ${asset.internal.key}
+
 server:
   port: 18080
 
 spring:
   application:
     name: hall-service
-  datasource:
-    url: jdbc:mysql://47.120.62.233:3406/game?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: yx168168
-    driver-class-name: com.mysql.cj.jdbc.Driver
-
-    hikari:
-      minimum-idle: 5
-      maximum-pool-size: 20
-      idle-timeout: 30000
-      max-lifetime: 1800000
-      connection-timeout: 3000
-  data:
-    redis:
-      host: 47.120.62.233
-      port: 6479
-      password:    # 没有就留空
-      database: 0
-      lettuce:
-        pool:
-          max-active: 16     # 最大连接
-          max-idle: 8
-          min-idle: 2
-          max-wait: -1ms
-      timeout: 10s
+  config:
+    import: classpath:shared-storage.yml
 
 mybatis-plus:
-  mapper-locations: classpath:/mapper/**/*.xml
-  type-aliases-package: game.hall.mapper
+  mapper-locations: classpath*:/game/hall/mybatis/mapper/*.xml
+  type-aliases-package: game.hall.mybatis.domain
   configuration:
     map-underscore-to-camel-case: true
     #log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

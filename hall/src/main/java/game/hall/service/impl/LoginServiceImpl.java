@@ -2,11 +2,14 @@ package game.hall.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import game.common.constant.ErrorCode;
 import game.common.constant.RedisKeyConstants;
 import game.common.entity.User;
 import game.common.protocol.ServerMsg;
 import game.common.service.UserService;
+import game.hall.asset.HallAssetBizType;
+import game.hall.asset.HallAssetTaskService;
 import game.common.util.JwtUtil;
 import game.common.util.RedisUtil;
 import game.hall.entity.req.GuestLoginReq;
@@ -14,11 +17,12 @@ import game.hall.entity.req.LoginTokenReq;
 import game.hall.entity.res.LoginResp;
 import game.hall.mybatis.domain.DbUser;
 import game.hall.mybatis.domain.DbMail;
-import game.hall.mybatis.domain.DbMailAttachment;
-import game.hall.mybatis.domain.DbMailUser;
-import game.hall.mybatis.mapper.DbMailAttachmentMapper;
+import game.hall.mybatis.domain.DbMessageTemplate;
+import com.alibaba.fastjson2.JSON;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import game.hall.mybatis.mapper.DbMailMapper;
-import game.hall.mybatis.mapper.DbMailUserMapper;
+import game.hall.mybatis.mapper.DbMessageTemplateMapper;
 import game.hall.mybatis.service.DbUserService;
 import game.hall.service.LoginService;
 import org.apache.commons.lang3.StringUtils;
@@ -40,10 +44,9 @@ public class LoginServiceImpl implements LoginService {
     @Autowired
     private DbMailMapper dbMailMapper;
     @Autowired
-    private DbMailAttachmentMapper dbMailAttachmentMapper;
+    private DbMessageTemplateMapper messageTemplateMapper;
     @Autowired
-    private DbMailUserMapper dbMailUserMapper;
-
+    private HallAssetTaskService assetTaskService;
     private static final long EXPIRE_TIME = 7 * 24 * 60 * 60;
     private static final String GUEST_DEVICE_USERNAME_PREFIX = "guest_device_";
     private static final int MAX_DEVICE_ID_LENGTH = 40;
@@ -51,8 +54,8 @@ public class LoginServiceImpl implements LoginService {
     private static final long NEW_USER_MAIL_EXPIRE_TIME = 30L * 24 * 60 * 60 * 1000;
     private static final int MAIL_TYPE_PERSONAL = 1;
     private static final int MAIL_STATUS_ENABLE = 1;
-    private static final int MAIL_STATUS_NO = 0;
-    private static final int ITEM_TYPE_GOLD = 1;
+    private static final int CHANNEL_GAME_MAIL = 3;
+    private static final int TEMPLATE_REGISTER_WELCOME = 2;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -105,49 +108,47 @@ public class LoginServiceImpl implements LoginService {
             return ServerMsg.error(null, 0, ErrorCode.CREATE_USER_ERROR);
         }
 
+        assetTaskService.enqueue(dbUser.getId(), HallAssetBizType.REGISTRATION,
+                String.valueOf(dbUser.getId()), 0, NEW_USER_GIFT_GOLD);
         sendNewUserGiftMail(dbUser.getId());
         cacheUser(dbUser);
         return buildLoginResp(dbUser);
     }
 
     private void sendNewUserGiftMail(Long userId) {
-        long nowMillis = System.currentTimeMillis();
-        Date now = new Date(nowMillis);
-        Date expireTime = new Date(nowMillis + NEW_USER_MAIL_EXPIRE_TIME);
+        Date now = new Date();
+        Map<String, Object> content = new LinkedHashMap<>();
+        for (String language : new String[] {"zh-CN", "en-US"}) {
+            DbMessageTemplate template = messageTemplateMapper.selectOne(
+                    new LambdaQueryWrapper<DbMessageTemplate>()
+                            .eq(DbMessageTemplate::getChannel, CHANNEL_GAME_MAIL)
+                            .eq(DbMessageTemplate::getTemplateType, TEMPLATE_REGISTER_WELCOME)
+                            .eq(DbMessageTemplate::getLanguage, language)
+                            .eq(DbMessageTemplate::getStatus, MAIL_STATUS_ENABLE));
+            if (template == null || StringUtils.isBlank(template.getTitle())
+                    || StringUtils.isBlank(template.getContent())) {
+                throw new IllegalStateException("Welcome mail template is missing: " + language);
+            }
+            Map<String, Object> localized = new LinkedHashMap<>();
+            localized.put("title", template.getTitle());
+            localized.put("content", template.getContent());
+            content.put(language, localized);
+        }
 
         DbMail mail = new DbMail();
-        mail.setMailType(MAIL_TYPE_PERSONAL);
-        mail.setTitle("新手金币礼包");
-        mail.setContent("欢迎来到休闲游戏，赠送金币助你开启第一局，记得及时领取。");
-        mail.setSender("系统");
-        mail.setStartTime(now);
-        mail.setExpireTime(expireTime);
+        mail.setBizKey("WELCOME_GIFT:" + userId);
+        mail.setCategory(1);
+        mail.setScopeType(MAIL_TYPE_PERSONAL);
+        mail.setTargetUserId(userId);
+        mail.setContentJson(JSON.toJSONString(content));
+        mail.setRewardCoins(NEW_USER_GIFT_GOLD);
         mail.setStatus(MAIL_STATUS_ENABLE);
-        mail.setCreateTime(now);
-        mail.setUpdateTime(now);
-        if (dbMailMapper.insert(mail) <= 0 || mail.getId() == null) {
-            throw new IllegalStateException("新用户礼包邮件创建失败");
-        }
-
-        DbMailAttachment attachment = new DbMailAttachment();
-        attachment.setMailId(mail.getId());
-        attachment.setItemType(ITEM_TYPE_GOLD);
-        attachment.setItemId(0);
-        attachment.setItemCount(NEW_USER_GIFT_GOLD);
-        attachment.setCreateTime(now);
-        if (dbMailAttachmentMapper.insert(attachment) <= 0) {
-            throw new IllegalStateException("新用户礼包附件创建失败");
-        }
-
-        DbMailUser mailUser = new DbMailUser();
-        mailUser.setUserId(userId);
-        mailUser.setMailId(mail.getId());
-        mailUser.setReadStatus(MAIL_STATUS_NO);
-        mailUser.setReceiveStatus(MAIL_STATUS_NO);
-        mailUser.setDeleteStatus(MAIL_STATUS_NO);
-        mailUser.setCreateTime(now);
-        if (dbMailUserMapper.insert(mailUser) <= 0) {
-            throw new IllegalStateException("新用户礼包邮件关联失败");
+        mail.setPublishAt(now);
+        mail.setExpireAt(new Date(now.getTime() + NEW_USER_MAIL_EXPIRE_TIME));
+        mail.setCreatedAt(now);
+        mail.setUpdatedAt(now);
+        if (dbMailMapper.insert(mail) <= 0) {
+            throw new IllegalStateException("Failed to create welcome mail");
         }
     }
 
@@ -203,8 +204,9 @@ public class LoginServiceImpl implements LoginService {
             return;
         }
 
+        dbUserService.lambdaUpdate().eq(DbUser::getId, dbUser.getId())
+                .set(DbUser::getUsername, username).update();
         dbUser.setUsername(username);
-        dbUserService.getBaseMapper().updateById(dbUser);
     }
 
     private ServerMsg buildLoginResp(Long userId,
@@ -256,7 +258,7 @@ public class LoginServiceImpl implements LoginService {
                     username,
                     "12345678",
                     String.valueOf(avatarId),
-                    1000L,
+                    0L,
                     "player" + id
             );
         }

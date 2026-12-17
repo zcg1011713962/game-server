@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -97,11 +98,19 @@ public class PaymentController {
         }
     }
 
+    private String formatPayAmount(BigDecimal amount) {
+        if (amount == null) {
+            return "";
+        }
+        return amount.stripTrailingZeros().scale() <= 2
+                ? amount.setScale(2).toPlainString()
+                : amount.toPlainString();
+    }
     private Map<String, Object> toResponse(DbHallPaymentOrder order) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("orderId", order.getOrderId());
         result.put("amount", order.getAmount() == null ? "" : order.getAmount().toPlainString());
-        result.put("payAmount", order.getPayAmount() == null ? "" : order.getPayAmount().toPlainString());
+        result.put("payAmount", formatPayAmount(order.getPayAmount()));
         result.put("coins", order.getCoins());
         result.put("address", order.getAddress());
         if (order.getAddress() != null && !order.getAddress().isBlank()) {

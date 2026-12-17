@@ -1,0 +1,13 @@
+server:
+  port: 18081
+
+spring:
+  application:
+    name: royal-slots-service
+  config:
+    import: classpath:shared-storage.yml
+
+mybatis-plus:
+  mapper-locations: classpath*:/game/royalslots/mybatis/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true

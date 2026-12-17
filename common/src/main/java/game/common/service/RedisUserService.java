@@ -69,10 +69,6 @@ public class RedisUserService {
         return getField(userId, "gold");
     }
 
-    public Long changeGold(Long userId, long change) {
-        return redisUtil.changeAsset(RedisKeyConstants.player(userId), "gold", change);
-    }
-
     public Long getRoomCard(Long userId) {
         return getField(userId, "roomCard");
     }

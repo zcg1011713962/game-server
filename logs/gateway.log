@@ -1,0 +1,18 @@
+2026-12-17 12:09:20.183 [main] INFO  game.gateway.GatewayApplication - Starting GatewayApplication using Java 17.0.13 with PID 7216 (D:\coding\game-server\gateway\target\classes started by zcg10 in D:\coding\game-server)
+2026-12-17 12:09:20.187 [main] DEBUG game.gateway.GatewayApplication - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-12-17 12:09:20.187 [main] INFO  game.gateway.GatewayApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-17 12:09:20.496 [main] INFO  game.gateway.netty.client.GameClient - Legacy GameServer bridge is disabled
+2026-12-17 12:09:20.603 [main] INFO  game.gateway.GatewayApplication - Started GatewayApplication in 0.748 seconds (process running for 1.162)
+2026-12-17 12:09:20.758 [main] INFO  game.gateway.netty.server.NettyServer - Netty Gateway started, port = 19001
+2026-12-17 12:10:25.108 [nioEventLoopGroup-3-1] INFO  game.gateway.netty.server.handler.WsAuthHandler - get userId:50332 By Token:eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjUwMzMyLCJpYXQiOjE3OTc0ODA2MjN9.UvaxODwp3tSsERMIopJiM3kcm375iqpUIiA5gIqobng
+2026-12-17 12:10:40.116 [nioEventLoopGroup-3-1] INFO  g.g.netty.server.handler.WebSocketFrameHandler - channelInactive userId:50332 roomId:null removedCurrentSession:true
+2026-12-17 12:11:08.648 [nioEventLoopGroup-3-2] INFO  game.gateway.netty.server.handler.WsAuthHandler - get userId:50332 By Token:eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjUwMzMyLCJpYXQiOjE3OTc0ODA2NjZ9.O9gYQERlXL4YGAR4P3aOz6bEbHfQvMh8I_CqD1JMq4s
+2026-12-17 12:11:16.754 [nioEventLoopGroup-3-2] INFO  g.g.netty.server.handler.WebSocketFrameHandler - channelInactive userId:50332 roomId:null removedCurrentSession:true
+2026-12-17 12:16:37.546 [nioEventLoopGroup-3-3] INFO  game.gateway.netty.server.handler.WsAuthHandler - get userId:50332 By Token:eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjUwMzMyLCJpYXQiOjE3OTc0ODA5OTV9.fB0gL92Go_p4AV5S-cJvCRgWy4gZIwJ5URYTUBtZJl0
+2026-12-17 12:16:49.039 [nioEventLoopGroup-3-3] INFO  g.g.netty.server.handler.WebSocketFrameHandler - channelInactive userId:50332 roomId:null removedCurrentSession:true
+2026-12-17 12:16:51.236 [nioEventLoopGroup-3-4] INFO  game.gateway.netty.server.handler.WsAuthHandler - get userId:50332 By Token:eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjUwMzMyLCJpYXQiOjE3OTc0ODEwMDl9.aZkxwZj0gJtauPxlDb_MlFarvlhPzKPQ8g2yQrbH5LQ
+2026-12-17 12:17:31.167 [nioEventLoopGroup-3-4] INFO  g.g.netty.server.handler.WebSocketFrameHandler - channelInactive userId:50332 roomId:null removedCurrentSession:true
+2026-12-17 12:19:02.177 [nioEventLoopGroup-3-5] INFO  game.gateway.netty.server.handler.WsAuthHandler - get userId:50332 By Token:eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjUwMzMyLCJpYXQiOjE3OTc0ODExNDB9.kypXGhty-a2DItpGX19CTbb7fmQEcL__mwV_2Yfii9I
+2026-12-17 12:19:12.584 [nioEventLoopGroup-3-5] INFO  g.g.netty.server.handler.WebSocketFrameHandler - channelInactive userId:50332 roomId:null removedCurrentSession:true
+2026-12-17 12:22:54.569 [nioEventLoopGroup-3-6] INFO  game.gateway.netty.server.handler.WsAuthHandler - get userId:50332 By Token:eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjUwMzMyLCJpYXQiOjE3OTc0ODEzNzJ9.ZLag2P5pwPmbmSSa90CQQc2Z9DA3qCoBXTs9-2eY3p0
+2026-12-17 12:23:01.711 [nioEventLoopGroup-3-6] INFO  g.g.netty.server.handler.WebSocketFrameHandler - channelInactive userId:50332 roomId:null removedCurrentSession:true

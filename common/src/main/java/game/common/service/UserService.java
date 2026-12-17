@@ -9,7 +9,5 @@ public interface UserService {
 
     void refreshUserCache(Long userId);
 
-    Long changeGold(Long userId, long change);
 
-    void updateByRedis(Long userId);
 }

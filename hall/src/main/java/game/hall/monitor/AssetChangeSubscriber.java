@@ -32,7 +32,7 @@ public class AssetChangeSubscriber implements MessageListener {
                 userBagService.updateByRedis(msg.getUserId());
             }
             if (AssetType.GOLD.getField().equals(msg.getField())) {
-                userService.updateByRedis(msg.getUserId());
+                userService.refreshUserCache(msg.getUserId());
             }
         }
     }

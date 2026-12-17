@@ -23,6 +23,9 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class GameClient {
 
+    @Value("${game.server.enabled:false}")
+    private boolean enabled;
+
     @Value("${game.server.host:127.0.0.1}")
     private String host;
 
@@ -37,6 +40,10 @@ public class GameClient {
 
     @PostConstruct
     public void start() {
+        if (!enabled) {
+            log.info("Legacy GameServer bridge is disabled");
+            return;
+        }
         group = new NioEventLoopGroup();
         gameClientHandler = new GameClientHandler(this);
         connect();
@@ -62,7 +69,7 @@ public class GameClient {
     }
 
     public void scheduleReconnect() {
-        if (group == null || group.isShutdown()) {
+        if (!enabled || group == null || group.isShutdown()) {
             return;
         }
         group.schedule(() -> {
@@ -80,6 +87,9 @@ public class GameClient {
     }
 
     public void send(Object obj) {
+        if (!enabled) {
+            throw new IllegalStateException("Legacy GameServer bridge is disabled");
+        }
         if (channel == null || !channel.isActive()) {
             throw new RuntimeException("GameServer未连接");
         }
